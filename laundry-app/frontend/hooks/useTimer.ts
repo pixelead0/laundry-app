@@ -13,7 +13,9 @@ export const useTimer = (targetDate: string | null) => {
 
         const tick = () => {
             let endTimeStr = targetDate;
-            if (!endTimeStr.endsWith('Z') && !endTimeStr.includes('+') && !endTimeStr.includes('-')) {
+            // Naive timestamps from the backend are UTC. Only the end of the string can
+            // hold an offset: the date itself always contains '-'.
+            if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(endTimeStr)) {
                 endTimeStr += 'Z';
             }
             const end = new Date(endTimeStr).getTime();

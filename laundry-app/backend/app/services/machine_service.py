@@ -70,7 +70,8 @@ class MachineService:
             "type": "machine_update",
             "id": id,
             "status": MachineStatus.OCCUPIED.value,
-            "end_time": end_time.isoformat().replace('+00:00', 'Z') if end_time else None,
+            # end_time is naive UTC; mark it as UTC so clients don't read it as local time
+            "end_time": end_time.replace(tzinfo=timezone.utc).isoformat().replace('+00:00', 'Z'),
             "turn_id": turn_id
         })
         return machine

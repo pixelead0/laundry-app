@@ -126,6 +126,11 @@ async def test_assign_machine_without_turn(mock_manager):
     mock_db.commit.assert_called_once()
     mock_manager.broadcast.assert_called_once()
 
+    # The broadcast end time must carry the UTC marker so clients don't read it as local time
+    end_time = mock_manager.broadcast.call_args.args[0]["end_time"]
+    assert end_time.endswith("Z")
+    assert datetime.fromisoformat(end_time.replace("Z", "+00:00")) == machine.current_cycle_end.replace(tzinfo=timezone.utc)
+
 
 @pytest.mark.asyncio
 @patch('app.services.machine_service.manager')

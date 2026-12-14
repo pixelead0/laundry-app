@@ -68,4 +68,22 @@ describe('useTimer', () => {
         expect(result.current.formattedTime).toMatch(/\d+m \d+s/)
         expect(result.current.secondsLeft).toBeGreaterThan(0)
     })
+
+    it('should treat a naive date string as UTC outside UTC', () => {
+        const originalTz = process.env.TZ
+        process.env.TZ = 'America/Mexico_City'
+        try {
+            const future = new Date(Date.now() + 45 * 60 * 1000)
+            const naiveDate = future.toISOString().replace('Z', '')
+
+            const { result } = renderHook(() => useTimer(naiveDate))
+
+            expect(result.current.isOverdue).toBe(false)
+            expect(result.current.secondsLeft).toBeGreaterThan(44 * 60)
+            expect(result.current.secondsLeft).toBeLessThanOrEqual(45 * 60)
+        } finally {
+            if (originalTz === undefined) delete process.env.TZ
+            else process.env.TZ = originalTz
+        }
+    })
 })
